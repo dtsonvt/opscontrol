@@ -1,0 +1,32 @@
+# Go
+/bin/
+/data/
+*.db
+*.db-wal
+*.db-shm
+
+# Web
+web/node_modules/
+web/dist/*
+!web/dist/.gitkeep
+
+# Release bundles / temp artifacts
+dist-release/
+*.tar
+*.tar.gz
+cookies.txt
+
+# Secrets & certificates
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

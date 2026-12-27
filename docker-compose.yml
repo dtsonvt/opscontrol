@@ -1,0 +1,66 @@
+# ==============================================================================
+# OpsControl - Production Docker Compose
+# Cách triển khai nhanh:
+#   docker compose up -d
+# ==============================================================================
+
+services:
+  # ----------------------------------------------------------------------------
+  # 1. Docker Socket Proxy (Tăng cường bảo mật: Không phơi bày raw Docker socket)
+  # ----------------------------------------------------------------------------
+  socket-proxy:
+    image: tecnativa/docker-socket-proxy:v0.4.2
+    container_name: opscontrol-socket-proxy
+    restart: unless-stopped
+    environment:
+      - VERSION=1
+      - INFO=1
+      - CONTAINERS=1
+      - IMAGES=1
+      - NETWORKS=1
+      - VOLUMES=1
+      - BUILD=1
+      - PING=1
+      - POST=1
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - oc_internal
+
+  # ----------------------------------------------------------------------------
+  # 2. OpsControl Control Plane Core
+  # ----------------------------------------------------------------------------
+  opscontrol:
+    image: opscontrol:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: opscontrol
+    restart: unless-stopped
+    ports:
+      # Production sau Reverse Proxy (Nginx/Caddy/Traefik): đổi thành "127.0.0.1:8080:8080"
+      - "8080:8080"
+    environment:
+      - OC_ADDR=:8080
+      - OC_DATA_DIR=/data
+      - OC_DOCKER_HOST=tcp://socket-proxy:2375
+      - OC_DISK_PATH=/data
+      - OC_SECURE_COOKIES=${OC_SECURE_COOKIES:-false} # Đặt true khi chạy qua HTTPS/Reverse Proxy
+      - OC_TRUST_PROXY=${OC_TRUST_PROXY:-true}        # Đặt true khi chạy sau Nginx/Traefik/Cloudflare
+    volumes:
+      # Volume lưu trữ SQLite CSDL, mã hóa khoá bí mật & audit logs
+      - ./data:/data:rw
+    depends_on:
+      - socket-proxy
+    networks:
+      - oc_internal
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/api/healthz"]
+      interval: 15s
+      timeout: 3s
+      start_period: 5s
+      retries: 3
+
+networks:
+  oc_internal:
+    driver: bridge

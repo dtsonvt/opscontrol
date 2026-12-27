@@ -1,0 +1,14 @@
+# ==============================================================================
+# Cấu hình Caddy Server cho OpsControl (Tự động xin và gia hạn SSL 100%)
+# Thêm khối này vào /etc/caddy/Caddyfile rồi chạy: systemctl reload caddy
+# ==============================================================================
+
+panel.yourdomain.com {
+    # Tự động cấu hình Let's Encrypt HTTPS
+    reverse_proxy 127.0.0.1:8088 {
+        header_up Host {host}
+        header_up X-Real-IP {remote_host}
+        header_up X-Forwarded-For {remote_host}
+        header_up X-Forwarded-Proto {scheme}
+    }
+}

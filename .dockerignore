@@ -1,0 +1,17 @@
+.git
+.github
+.agents
+bin
+data
+dist-release
+docs
+web/node_modules
+web/dist
+cookies.txt
+*.db*
+*.tar
+*.tar.gz
+*.pem
+*.key
+.env
+.env.*
