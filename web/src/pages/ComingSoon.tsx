@@ -17,13 +17,13 @@ export default function ComingSoon({ title, phase }: ComingSoonProps) {
       </h2>
       <p className="mt-2 text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
         {phase
-          ? `Mô-đun này đang được phát triển và dự kiến phát hành trong ${phase} theo lộ trình kế hoạch.`
-          : "Trang bạn yêu cầu hiện không tồn tại hoặc đã được chuyển hướng."}
+          ? `This module is under active development and planned for ${phase}.`
+          : "The page you requested does not exist or has been moved."}
       </p>
       {phase && (
         <div className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200/60 dark:border-indigo-800/40 px-3 py-1 text-xs font-semibold text-indigo-700 dark:text-indigo-300">
           <span className="h-1.5 w-1.5 rounded-full bg-indigo-500" />
-          <span>Lộ Trình: {phase}</span>
+          <span>Roadmap: {phase}</span>
         </div>
       )}
       <div className="mt-8">
@@ -31,7 +31,7 @@ export default function ComingSoon({ title, phase }: ComingSoonProps) {
           to="/"
           className="inline-flex items-center gap-2 rounded-xl bg-slate-900 dark:bg-white px-4 py-2.5 text-xs sm:text-sm font-semibold text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-100 transition-colors shadow-xs"
         >
-          <span>Quay lại Tổng quan</span>
+          <span>Back to Overview</span>
           <ArrowRight className="h-4 w-4" />
         </Link>
       </div>

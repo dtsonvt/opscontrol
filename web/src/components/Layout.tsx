@@ -73,7 +73,7 @@ export default function Layout() {
             type="button"
             className="p-1 rounded-lg text-slate-500 hover:text-slate-900 dark:hover:text-white md:hidden"
             onClick={() => setMobileOpen(false)}
-            aria-label="Đóng menu"
+            aria-label="Close menu"
           >
             <X className="w-5 h-5" />
           </button>
@@ -143,7 +143,7 @@ export default function Layout() {
               type="button"
               className="p-2 -ml-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 md:hidden"
               onClick={() => setMobileOpen(true)}
-              aria-label="Mở menu"
+              aria-label="Open menu"
             >
               <Menu className="w-5 h-5" />
             </button>

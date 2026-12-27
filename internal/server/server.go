@@ -104,6 +104,8 @@ func (s *Server) Handler() http.Handler {
 	// Resource Governance & Containers Control (Phase 4)
 	mux.Handle("GET /api/governor/status", s.requireUser(http.HandlerFunc(s.handleGovernorStatus)))
 	mux.Handle("POST /api/governor/prune", s.requireUser(http.HandlerFunc(s.handleGovernorPrune)))
+	mux.Handle("GET /api/system/update/status", s.requireUser(http.HandlerFunc(s.handleUpdateStatus)))
+	mux.Handle("POST /api/system/update", s.requireUser(http.HandlerFunc(s.handleTriggerUpdate)))
 	mux.Handle("GET /api/audit-logs", s.requireUser(http.HandlerFunc(s.handleListAuditLogs)))
 	mux.Handle("GET /api/apps/{id}/containers", s.requireUser(http.HandlerFunc(s.handleListAppContainers)))
 	mux.Handle("POST /api/containers/{id}/restart", s.requireUser(http.HandlerFunc(s.handleRestartContainer)))

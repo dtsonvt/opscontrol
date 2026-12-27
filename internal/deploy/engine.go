@@ -64,15 +64,15 @@ func (e *Engine) Deploy(ctx context.Context, app *appstore.App, versionTag, imag
 	}
 
 	// Mark release as deploying
-	_ = e.store.UpdateReleaseStatus(ctx, release.ID, "deploying", "Bắt đầu quy trình Safe Rolling Release...\n")
+	_ = e.store.UpdateReleaseStatus(ctx, release.ID, "deploying", "Starting Safe Rolling Release...\n")
 
 	// 4. Run the deployment pipeline synchronously or background
 	var logBuf strings.Builder
-	e.appendLog(&logBuf, release.ID, fmt.Sprintf("Bắt đầu deploy %s:%s (Trigger: %s)", app.Slug, versionTag, triggeredBy))
+	e.appendLog(&logBuf, release.ID, fmt.Sprintf("Deploying %s:%s (Trigger: %s)", app.Slug, versionTag, triggeredBy))
 
 	newContainerID, deployErr := e.executeRollingRelease(ctx, app, release.ID, versionTag, &logBuf)
 	if deployErr != nil {
-		e.appendLog(&logBuf, release.ID, fmt.Sprintf("Triển khai THẤT BẠI: %v. Kích hoạt Auto-Rollback!", deployErr))
+		e.appendLog(&logBuf, release.ID, fmt.Sprintf("Deployment FAILED: %v. Triggering Auto-Rollback!", deployErr))
 		// Clean up failed container if it was created
 		if newContainerID != "" {
 			e.cleanupFailedContainer(ctx, newContainerID, &logBuf)
@@ -83,7 +83,7 @@ func (e *Engine) Deploy(ctx context.Context, app *appstore.App, versionTag, imag
 
 	// 5. Success: Clean up old containers and finalize
 	e.cleanupOldContainers(ctx, app.Slug, newContainerID, &logBuf)
-	e.appendLog(&logBuf, release.ID, "Safe Rolling Release thành công hoàn hảo. 100% Zero-downtime!")
+	e.appendLog(&logBuf, release.ID, "Safe Rolling Release completed successfully. Zero downtime!")
 
 	// Update app current_tag
 	_, _ = e.store.UpdateApp(ctx, app.ID, appstore.UpdateAppInput{
@@ -130,7 +130,7 @@ func (e *Engine) ReconcileState(ctx context.Context) error {
 		for _, r := range releases {
 			if r.Status == "deploying" || r.Status == "pending" {
 				e.log.Warn("reconciling orphaned release", "app", app.Slug, "release_id", r.ID, "status", r.Status)
-				msg := r.Logs + "\n[System Recovery] Bản phát hành bị gián đoạn do VPS khởi động lại hoặc mất nguồn điện đột ngột."
+				msg := r.Logs + "\n[System Recovery] Release interrupted due to server restart or unexpected shutdown."
 				_ = e.store.UpdateReleaseStatus(ctx, r.ID, "failed", msg)
 			}
 		}
@@ -148,20 +148,20 @@ func (e *Engine) executeRollingRelease(
 	logBuf *strings.Builder,
 ) (string, error) {
 	// Step 1: Pull Image with Private Registry Auth if needed
-	e.appendLog(logBuf, releaseID, fmt.Sprintf("Bước 1: Kéo ảnh Docker %s:%s...", app.ImageRepo, versionTag))
+	e.appendLog(logBuf, releaseID, fmt.Sprintf("Step 1: Pulling Docker image %s:%s...", app.ImageRepo, versionTag))
 	regAuth := e.resolveRegistryAuth(ctx, app.ImageRepo)
 
 	pullCtx, pullCancel := context.WithTimeout(ctx, 5*time.Minute)
 	defer pullCancel()
 
 	if err := e.docker.PullImage(pullCtx, app.ImageRepo, versionTag, regAuth); err != nil {
-		return "", fmt.Errorf("kéo image thất bại: %w", err)
+		return "", fmt.Errorf("image pull failed: %w", err)
 	}
-	e.appendLog(logBuf, releaseID, "Kéo ảnh Docker hoàn tất 100%.")
+	e.appendLog(logBuf, releaseID, "Docker image pull completed.")
 
 	// Step 2: Create new container (Start-First pattern)
 	containerName := fmt.Sprintf("%s-r%d-%d", app.Slug, releaseID, time.Now().Unix()%10000)
-	e.appendLog(logBuf, releaseID, fmt.Sprintf("Bước 2: Khởi tạo container mới: %s", containerName))
+	e.appendLog(logBuf, releaseID, fmt.Sprintf("Step 2: Creating new container: %s", containerName))
 
 	envList := make([]string, 0, len(app.Env))
 	for k, v := range app.Env {
@@ -186,21 +186,21 @@ func (e *Engine) executeRollingRelease(
 
 	newContainerID, err := e.docker.CreateContainer(createCtx, containerCfg)
 	if err != nil {
-		return "", fmt.Errorf("tạo container mới thất bại: %w", err)
+		return "", fmt.Errorf("failed to create new container: %w", err)
 	}
-	e.appendLog(logBuf, releaseID, fmt.Sprintf("Container mới đã được tạo [ID: %s]", newContainerID[:12]))
+	e.appendLog(logBuf, releaseID, fmt.Sprintf("New container created [ID: %s]", newContainerID[:12]))
 
 	// Step 3: Start new container
 	startCtx, startCancel := context.WithTimeout(ctx, 30*time.Second)
 	defer startCancel()
 
 	if err := e.docker.StartContainer(startCtx, newContainerID); err != nil {
-		return newContainerID, fmt.Errorf("start container thất bại: %w", err)
+		return newContainerID, fmt.Errorf("failed to start container: %w", err)
 	}
-	e.appendLog(logBuf, releaseID, "Container mới đã khởi chạy thành công.")
+	e.appendLog(logBuf, releaseID, "New container started successfully.")
 
 	// Step 4: Healthcheck Gate + Grace Period (15s stabilization)
-	e.appendLog(logBuf, releaseID, "Bước 3: Kích hoạt Healthcheck Gate & Grace Period (15s quan sát ổn định)...")
+	e.appendLog(logBuf, releaseID, "Step 3: Running Healthcheck Gate & Grace Period (15s stability window)...")
 	if err := e.runHealthcheckGate(ctx, app, newContainerID, logBuf, releaseID); err != nil {
 		return newContainerID, err
 	}
@@ -233,25 +233,25 @@ func (e *Engine) runHealthcheckGate(
 		cancel()
 
 		if err != nil {
-			return fmt.Errorf("không thể kiểm tra trạng thái container: %w", err)
+			return fmt.Errorf("failed to inspect container state: %w", err)
 		}
 
 		// Verify container is alive and not restarting
 		if !inspect.State.Running || inspect.State.Restarting || inspect.State.Dead {
 			logs, _ := e.docker.ContainerLogs(ctx, containerID, 30)
-			e.appendLog(logBuf, releaseID, fmt.Sprintf("Crash log container:\n%s", logs))
-			return fmt.Errorf("%w: container bị dừng/crash ở nhịp kiểm tra %d/%d (ExitCode: %d)",
+			e.appendLog(logBuf, releaseID, fmt.Sprintf("Container crash logs:\n%s", logs))
+			return fmt.Errorf("%w: container stopped/crashed at check %d/%d (ExitCode: %d)",
 				ErrHealthcheckFailed, i, checksCount, inspect.State.ExitCode)
 		}
 
 		// Optional HTTP healthcheck if configured and port mapped
 		if app.HealthcheckURL != "" {
 			if httpErr := e.checkHTTPHealth(ctx, app); httpErr != nil {
-				e.appendLog(logBuf, releaseID, fmt.Sprintf("Cảnh báo HTTP healthcheck nhịp %d: %v", i, httpErr))
+				e.appendLog(logBuf, releaseID, fmt.Sprintf("HTTP healthcheck warning at check %d: %v", i, httpErr))
 			}
 		}
 
-		e.appendLog(logBuf, releaseID, fmt.Sprintf("Nhịp kiểm tra sức khỏe %d/%d: ỔN ĐỊNH", i, checksCount))
+		e.appendLog(logBuf, releaseID, fmt.Sprintf("Healthcheck %d/%d: STABLE", i, checksCount))
 	}
 
 	return nil
@@ -294,7 +294,7 @@ func (e *Engine) cleanupOldContainers(ctx context.Context, appSlug, currentConta
 		if c.ID == currentContainerID {
 			continue // keep the newly deployed container
 		}
-		e.appendLog(logBuf, 0, fmt.Sprintf("Hạ container bản cũ [ID: %s]...", c.ID[:12]))
+		e.appendLog(logBuf, 0, fmt.Sprintf("Stopping old container [ID: %s]...", c.ID[:12]))
 		stopCtx, stopCancel := context.WithTimeout(ctx, 15*time.Second)
 		_ = e.docker.StopContainer(stopCtx, c.ID, 10)
 		stopCancel()
@@ -306,7 +306,7 @@ func (e *Engine) cleanupOldContainers(ctx context.Context, appSlug, currentConta
 }
 
 func (e *Engine) cleanupFailedContainer(ctx context.Context, containerID string, logBuf *strings.Builder) {
-	e.appendLog(logBuf, 0, fmt.Sprintf("Dọn dẹp container lỗi [ID: %s]...", containerID[:12]))
+	e.appendLog(logBuf, 0, fmt.Sprintf("Removing failed container [ID: %s]...", containerID[:12]))
 	stopCtx, stopCancel := context.WithTimeout(ctx, 10*time.Second)
 	_ = e.docker.StopContainer(stopCtx, containerID, 5)
 	stopCancel()
@@ -324,7 +324,7 @@ func (e *Engine) preflightDiskCheck() error {
 	if snap.DiskTotal > 0 {
 		pct := (float64(snap.DiskUsed) / float64(snap.DiskTotal)) * 100
 		if pct >= 90.0 {
-			return fmt.Errorf("%w (hiện tại: %.1f%%)", ErrDiskCritical, pct)
+			return fmt.Errorf("%w (current: %.1f%%)", ErrDiskCritical, pct)
 		}
 	}
 	return nil

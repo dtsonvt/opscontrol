@@ -17,7 +17,7 @@ export default function App() {
     return (
       <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center text-slate-500 dark:text-slate-400">
         <Loader2 className="h-8 w-8 animate-spin text-indigo-500 mb-3" />
-        <p className="text-sm font-medium">Đang khởi tạo phiên làm việc...</p>
+        <p className="text-sm font-medium">Initializing session...</p>
       </div>
     );
   }
@@ -41,7 +41,7 @@ export default function App() {
         <Route path="releases" element={<Releases />} />
         <Route path="settings" element={<Settings />} />
         <Route path="login" element={<Navigate to="/" replace />} />
-        <Route path="*" element={<ComingSoon title="Không tìm thấy trang" />} />
+        <Route path="*" element={<ComingSoon title="Page not found" />} />
       </Route>
     </Routes>
   );

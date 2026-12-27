@@ -448,7 +448,7 @@ func (s *Server) handleGovernorPrune(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	s.auth.Audit(r.Context(), &u.ID, "system.prune", fmt.Sprintf("Giải phóng %d bytes", res.SpaceReclaimed), s.clientIP(r))
+	s.auth.Audit(r.Context(), &u.ID, "system.prune", fmt.Sprintf("Reclaimed %d bytes", res.SpaceReclaimed), s.clientIP(r))
 	writeJSON(w, http.StatusOK, map[string]any{
 		"imagesDeleted":     res.ImagesDeleted,
 		"containersDeleted": res.ContainersDeleted,

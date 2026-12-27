@@ -10,6 +10,8 @@ import {
   Loader2,
 } from "lucide-react";
 import { useAuth } from "../authContext";
+import { useLanguage } from "../languageContext";
+import { LanguageToggle } from "../components/ui/LanguageToggle";
 import { ThemeToggle } from "../components/ui/ThemeToggle";
 
 interface AuthFormProps {
@@ -18,6 +20,8 @@ interface AuthFormProps {
 
 export default function AuthForm({ mode }: AuthFormProps) {
   const { login, setup } = useAuth();
+  const { lang } = useLanguage();
+  const isVi = lang === "vi";
   const navigate = useNavigate();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -33,7 +37,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
     setError("");
 
     if (isSetup && password !== confirm) {
-      setError("Mật khẩu xác nhận không khớp");
+      setError(isVi ? "Mật khẩu xác nhận không khớp" : "Passwords do not match");
       return;
     }
 
@@ -54,7 +58,8 @@ export default function AuthForm({ mode }: AuthFormProps) {
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col justify-center items-center p-4 relative">
-      <div className="absolute top-4 right-4">
+      <div className="absolute top-4 right-4 flex items-center gap-2">
+        <LanguageToggle />
         <ThemeToggle />
       </div>
 
@@ -71,8 +76,12 @@ export default function AuthForm({ mode }: AuthFormProps) {
             </h1>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
               {isSetup
-                ? "Khởi tạo hệ thống lần đầu: Tạo tài khoản Quản trị viên (Admin)"
-                : "Hệ thống Quản trị & Điều khiển Triển khai VPS"}
+                ? isVi
+                  ? "Khởi tạo hệ thống lần đầu: Tạo tài khoản Quản trị viên (Admin)"
+                  : "First-time setup: Create your administrator account"
+                : isVi
+                ? "Hệ thống Quản trị & Điều khiển Triển khai VPS"
+                : "VPS Release & Resource Control Plane"}
             </p>
           </div>
 
@@ -99,19 +108,20 @@ export default function AuthForm({ mode }: AuthFormProps) {
                     onChange={(e) => setToken(e.target.value)}
                     required
                     autoComplete="off"
-                    placeholder="Nhập OC_SETUP_TOKEN từ console"
+                    placeholder={isVi ? "Nhập OC_SETUP_TOKEN từ console" : "Enter OC_SETUP_TOKEN from server logs"}
                     className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 pl-10 pr-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-indigo-500 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 transition-all font-mono"
                   />
                 </div>
                 <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
-                  Xem trong log: <code className="rounded-sm bg-slate-100 dark:bg-slate-800 px-1 py-0.5 font-mono text-[10px]">grep setup_token</code>
+                  {isVi ? "Xem trong log: " : "Check logs: "}
+                  <code className="rounded-sm bg-slate-100 dark:bg-slate-800 px-1 py-0.5 font-mono text-[10px]">grep setup_token</code>
                 </p>
               </div>
             )}
 
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">
-                Tên đăng nhập
+                {isVi ? "Tên đăng nhập" : "Username"}
               </label>
               <div className="relative">
                 <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
@@ -132,7 +142,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
 
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">
-                Mật khẩu
+                {isVi ? "Mật khẩu" : "Password"}
               </label>
               <div className="relative">
                 <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
@@ -145,7 +155,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
                   autoComplete={isSetup ? "new-password" : "current-password"}
                   required
                   minLength={isSetup ? 10 : 1}
-                  placeholder={isSetup ? "Tối thiểu 10 ký tự" : "••••••••"}
+                  placeholder={isSetup ? (isVi ? "Tối thiểu 10 ký tự" : "Minimum 10 characters") : "••••••••"}
                   className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 pl-10 pr-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-indigo-500 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 transition-all"
                 />
               </div>
@@ -154,7 +164,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
             {isSetup && (
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">
-                  Xác nhận mật khẩu
+                  {isVi ? "Xác nhận mật khẩu" : "Confirm Password"}
                 </label>
                 <div className="relative">
                   <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
@@ -166,7 +176,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
                     onChange={(e) => setConfirm(e.target.value)}
                     autoComplete="new-password"
                     required
-                    placeholder="Nhập lại mật khẩu"
+                    placeholder={isVi ? "Nhập lại mật khẩu" : "Re-enter password"}
                     className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 pl-10 pr-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-indigo-500 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 transition-all"
                   />
                 </div>
@@ -181,11 +191,19 @@ export default function AuthForm({ mode }: AuthFormProps) {
               {busy ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>Đang xử lý...</span>
+                  <span>{isVi ? "Đang xử lý..." : "Processing..."}</span>
                 </>
               ) : (
                 <>
-                  <span>{isSetup ? "Tạo tài khoản Quản trị" : "Đăng nhập Control Plane"}</span>
+                  <span>
+                    {isSetup
+                      ? isVi
+                        ? "Tạo tài khoản Quản trị"
+                        : "Create Admin Account"
+                      : isVi
+                      ? "Đăng nhập Control Plane"
+                      : "Sign in to Control Plane"}
+                  </span>
                   <ArrowRight className="h-4 w-4" />
                 </>
               )}

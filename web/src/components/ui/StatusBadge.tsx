@@ -35,7 +35,7 @@ const statusConfig: Record<
     text: "text-emerald-700 dark:text-emerald-400",
     border: "border-emerald-500/20",
     dot: "bg-emerald-500",
-    defaultLabel: "Khỏe mạnh",
+    defaultLabel: "Healthy",
     shouldPulse: false,
   },
   running: {
@@ -43,7 +43,7 @@ const statusConfig: Record<
     text: "text-emerald-700 dark:text-emerald-400",
     border: "border-emerald-500/20",
     dot: "bg-emerald-500",
-    defaultLabel: "Đang chạy",
+    defaultLabel: "Running",
     shouldPulse: false,
   },
   warning: {
@@ -51,7 +51,7 @@ const statusConfig: Record<
     text: "text-amber-700 dark:text-amber-400",
     border: "border-amber-500/20",
     dot: "bg-amber-500",
-    defaultLabel: "Cảnh báo",
+    defaultLabel: "Warning",
     shouldPulse: false,
   },
   critical: {
@@ -59,7 +59,7 @@ const statusConfig: Record<
     text: "text-rose-700 dark:text-rose-400",
     border: "border-rose-500/20",
     dot: "bg-rose-500",
-    defaultLabel: "Nghiêm trọng",
+    defaultLabel: "Critical",
     shouldPulse: true,
   },
   failed: {
@@ -67,7 +67,7 @@ const statusConfig: Record<
     text: "text-rose-700 dark:text-rose-400",
     border: "border-rose-500/20",
     dot: "bg-rose-500",
-    defaultLabel: "Thất bại",
+    defaultLabel: "Failed",
     shouldPulse: false,
   },
   stopped: {
@@ -75,7 +75,7 @@ const statusConfig: Record<
     text: "text-slate-600 dark:text-slate-400",
     border: "border-slate-500/20",
     dot: "bg-slate-400 dark:bg-slate-500",
-    defaultLabel: "Đã dừng",
+    defaultLabel: "Stopped",
     shouldPulse: false,
   },
   deploying: {
@@ -83,7 +83,7 @@ const statusConfig: Record<
     text: "text-indigo-700 dark:text-indigo-400",
     border: "border-indigo-500/20",
     dot: "bg-indigo-500",
-    defaultLabel: "Đang triển khai",
+    defaultLabel: "Deploying",
     shouldPulse: true,
   },
   rollback: {
@@ -91,7 +91,7 @@ const statusConfig: Record<
     text: "text-amber-700 dark:text-amber-400",
     border: "border-amber-500/20",
     dot: "bg-amber-500",
-    defaultLabel: "Đã rollback",
+    defaultLabel: "Rolled Back",
     shouldPulse: false,
   },
   neutral: {
@@ -99,7 +99,7 @@ const statusConfig: Record<
     text: "text-slate-600 dark:text-slate-400",
     border: "border-slate-200 dark:border-slate-700",
     dot: "bg-slate-400",
-    defaultLabel: "Không hoạt động",
+    defaultLabel: "Inactive",
     shouldPulse: false,
   },
 };

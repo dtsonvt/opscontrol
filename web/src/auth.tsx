@@ -16,7 +16,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } catch (e) {
         if (!(e instanceof ApiError && e.status === 401)) {
           // SonarQube: Không nuốt lỗi ngầm
-          console.error("Lỗi xác thực người dùng:", e);
+          console.error("Authentication check failed:", e);
         }
       } finally {
         setLoading(false);

@@ -133,14 +133,14 @@ func (s *Server) handleDocker(w http.ResponseWriter, r *http.Request) {
 	v, err := s.docker.Version(ctx)
 	if err != nil {
 		s.log.Warn("docker version check failed", "err", err)
-		out["error"] = "Không thể kết nối đến Docker daemon"
+		out["error"] = "Unable to connect to Docker daemon"
 		writeJSON(w, http.StatusOK, out)
 		return
 	}
 	info, err := s.docker.Info(ctx)
 	if err != nil {
 		s.log.Warn("docker info check failed", "err", err)
-		out["error"] = "Không thể lấy thông tin Docker daemon"
+		out["error"] = "Unable to retrieve Docker daemon info"
 		writeJSON(w, http.StatusOK, out)
 		return
 	}

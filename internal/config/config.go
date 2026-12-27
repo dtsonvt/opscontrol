@@ -28,19 +28,25 @@ type Config struct {
 	DiskPath string
 	// EncryptionKey optionally provides the 32-byte master key (base64) for data encryption.
 	EncryptionKey string
+	// WatchtowerURL points to the internal Watchtower HTTP API (e.g. "http://watchtower:8080").
+	WatchtowerURL string
+	// WatchtowerToken is the bearer token for Watchtower's HTTP API update endpoint.
+	WatchtowerToken string
 }
 
 func Load() Config {
 	return Config{
-		Addr:          env("OC_ADDR", ":8080"),
-		DataDir:       env("OC_DATA_DIR", "./data"),
-		DockerHost:    env("OC_DOCKER_HOST", "unix:///var/run/docker.sock"),
-		SecureCookies: envBool("OC_SECURE_COOKIES", false),
-		SessionTTL:    envDuration("OC_SESSION_TTL", 7*24*time.Hour),
-		DevCORSOrigin: env("OC_DEV_CORS_ORIGIN", ""),
-		TrustProxy:    envBool("OC_TRUST_PROXY", false),
-		DiskPath:      env("OC_DISK_PATH", "/"),
-		EncryptionKey: env("OC_ENCRYPTION_KEY", ""),
+		Addr:            env("OC_ADDR", ":8080"),
+		DataDir:         env("OC_DATA_DIR", "./data"),
+		DockerHost:      env("OC_DOCKER_HOST", "unix:///var/run/docker.sock"),
+		SecureCookies:   envBool("OC_SECURE_COOKIES", false),
+		SessionTTL:      envDuration("OC_SESSION_TTL", 7*24*time.Hour),
+		DevCORSOrigin:   env("OC_DEV_CORS_ORIGIN", ""),
+		TrustProxy:      envBool("OC_TRUST_PROXY", false),
+		DiskPath:        env("OC_DISK_PATH", "/"),
+		EncryptionKey:   env("OC_ENCRYPTION_KEY", ""),
+		WatchtowerURL:   env("OC_WATCHTOWER_URL", ""),
+		WatchtowerToken: env("OC_WATCHTOWER_TOKEN", ""),
 	}
 }
 

@@ -9,9 +9,9 @@ const dictionaries = { vi, en };
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Language>(() => {
-    if (typeof window === "undefined") return "vi";
+    if (typeof window === "undefined") return "en";
     const saved = localStorage.getItem(STORAGE_KEY) as Language | null;
-    return saved === "en" || saved === "vi" ? saved : "vi";
+    return saved === "en" || saved === "vi" ? saved : "en";
   });
 
   useEffect(() => {
@@ -24,7 +24,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   // Hàm dịch chuỗi dạng 'apps.title' hoặc 'toasts.appDeleted'
   const t = (path: string, params?: Record<string, string | number>): string => {
-    const dict = dictionaries[lang] || dictionaries.vi;
+    const dict = dictionaries[lang] || dictionaries.en;
     const keys = path.split(".");
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     let current: any = dict;
@@ -33,9 +33,9 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       if (current && typeof current === "object" && key in current) {
         current = current[key];
       } else {
-        // Fallback sang tiếng Việt nếu thiếu key
+        // Fallback to English if a translation key is missing
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        let fallback: any = dictionaries.vi;
+        let fallback: any = dictionaries.en;
         for (const k of keys) {
           if (fallback && typeof fallback === "object" && k in fallback) {
             fallback = fallback[k];

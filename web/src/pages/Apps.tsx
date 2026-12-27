@@ -96,7 +96,7 @@ export default function Apps() {
       setApps(data);
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Không thể tải danh sách ứng dụng");
+      setError(err instanceof Error ? err.message : "Failed to load applications");
     }
   };
 
@@ -112,7 +112,7 @@ export default function Apps() {
       })
       .catch((err) => {
         if (isMounted) {
-          setError(err instanceof Error ? err.message : "Không thể tải danh sách ứng dụng");
+          setError(err instanceof Error ? err.message : "Failed to load applications");
           setLoading(false);
         }
       });
@@ -340,7 +340,7 @@ export default function Apps() {
         setTokenModalApp({ slug: res.app.slug, token: res.webhookToken });
       }
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : "Lỗi lưu cấu hình ứng dụng");
+      setFormError(err instanceof Error ? err.message : "Failed to save application configuration");
     } finally {
       setSubmitting(false);
     }
@@ -411,10 +411,10 @@ export default function Apps() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Danh Sách Ứng Dụng (Applications)
+            {t("apps.title")}
           </h2>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Quản lý container, hạn mức phần cứng (RAM/CPU), cổng mạng và Webhook tự động kích hoạt từ CI/CD.
+            {t("apps.subtitle")}
           </p>
         </div>
 
@@ -424,7 +424,7 @@ export default function Apps() {
           className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 px-4 py-2.5 text-xs font-semibold text-white shadow-xs shadow-indigo-600/30 transition-all cursor-pointer self-start sm:self-auto"
         >
           <Plus className="h-4 w-4" />
-          <span>Thêm Ứng Dụng Mới</span>
+          <span>{t("apps.newApp")}</span>
         </button>
       </div>
 
@@ -439,16 +439,16 @@ export default function Apps() {
       {loading ? (
         <div className="flex flex-col items-center justify-center py-20 text-slate-500">
           <Loader2 className="h-8 w-8 animate-spin text-indigo-500 mb-3" />
-          <p className="text-xs font-medium">Đang tải danh sách ứng dụng...</p>
+          <p className="text-xs font-medium">{t("common.loading")}</p>
         </div>
       ) : apps.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-800 p-12 text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 mb-3">
             <Layers className="h-6 w-6" />
           </div>
-          <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Chưa có ứng dụng nào</h3>
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{t("apps.noApps")}</h3>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
-            Thêm ứng dụng đầu tiên để nhận Webhook kích hoạt Safe Rolling Release tự động từ GitHub Actions hoặc GitLab CI.
+            {t("apps.noAppsDesc")}
           </p>
           <button
             type="button"
@@ -456,7 +456,7 @@ export default function Apps() {
             className="mt-4 inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5" />
-            <span>Tạo App ngay</span>
+            <span>{t("apps.newApp")}</span>
           </button>
         </div>
       ) : (
@@ -492,9 +492,9 @@ export default function Apps() {
                   <button
                     type="button"
                     onClick={() => openEditModal(a)}
-                    title="Chỉnh sửa App"
+                    title={t("common.edit")}
                     className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-                    aria-label="Chỉnh sửa App"
+                    aria-label={t("common.edit")}
                   >
                     <Edit2 className="h-4 w-4" />
                   </button>
@@ -502,9 +502,9 @@ export default function Apps() {
                     type="button"
                     onClick={() => setAppToDelete(a)}
                     disabled={deletingId === a.id}
-                    title="Xoá App"
+                    title={t("common.delete")}
                     className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer disabled:opacity-50"
-                    aria-label="Xoá App"
+                    aria-label={t("common.delete")}
                   >
                     {deletingId === a.id ? (
                       <Loader2 className="h-4 w-4 animate-spin text-rose-500" />
@@ -583,7 +583,7 @@ export default function Apps() {
                     className="inline-flex items-center gap-1 text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400 text-xs font-semibold cursor-pointer disabled:opacity-50"
                   >
                     <RefreshCw className={`h-3 w-3 ${resettingId === a.id ? "animate-spin" : ""}`} />
-                    <span>Lấy Token Mới</span>
+                    <span>{t("apps.regenerateToken")}</span>
                   </button>
 
                   <button
@@ -611,7 +611,7 @@ export default function Apps() {
                   <Layers className="h-5 w-5" />
                 </div>
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                  {editingApp ? `Cập Nhật Ứng Dụng: ${editingApp.name}` : "Tạo Ứng Dụng Mới"}
+                  {editingApp ? `${t("common.edit")}: ${editingApp.name}` : t("apps.createModalTitle")}
                 </h3>
               </div>
               <button
@@ -691,7 +691,7 @@ export default function Apps() {
                     type="text"
                     value={imageRepo}
                     onChange={(e) => setImageRepo(e.target.value)}
-                    placeholder="ghcr.io/org/project hoặc nginx"
+                    placeholder="ghcr.io/org/project or nginx"
                     required
                     className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 px-3.5 py-2 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-indigo-500 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 font-mono"
                   />
@@ -699,7 +699,7 @@ export default function Apps() {
 
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">
-                    Tag Hiện Tại
+                    {t("apps.activeTag")}
                   </label>
                   <input
                     type="text"
@@ -714,7 +714,7 @@ export default function Apps() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">
-                    Cổng Mạng Mapping (Host:Container)
+                    {t("apps.ports")} (Host:Container)
                   </label>
                   <input
                     type="text"
@@ -742,7 +742,7 @@ export default function Apps() {
               {/* Resource Limits (Slider & Number) */}
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-800/60 space-y-4">
                 <span className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                  Giới Hạn Tài Nguyên (Resource Governance)
+                  {lang === "vi" ? "Giới Hạn Tài Nguyên (Resource Governance)" : "Resource Limits (Governance)"}
                 </span>
 
                 <div>
@@ -833,7 +833,7 @@ export default function Apps() {
                               type="button"
                               onClick={() => toggleRevealEnv(idx)}
                               className="absolute inset-y-0 right-0 flex items-center pr-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
-                              title={isRevealed ? "Ẩn bí mật" : "Hiện bí mật"}
+                              title={isRevealed ? "Hide secret" : "Show secret"}
                             >
                               {isRevealed ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                             </button>
@@ -858,7 +858,7 @@ export default function Apps() {
                   onClick={() => setModalOpen(false)}
                   className="rounded-xl px-4 py-2.5 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                 >
-                  Hủy Bỏ
+                  {t("common.cancel")}
                 </button>
                 <button
                   type="submit"
@@ -866,7 +866,7 @@ export default function Apps() {
                   className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 px-4 py-2.5 text-xs font-semibold text-white shadow-xs shadow-indigo-600/30 transition-all disabled:opacity-60 cursor-pointer"
                 >
                   {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                  <span>{submitting ? "Đang lưu..." : editingApp ? "Cập Nhật App" : "Tạo App & Nhận Webhook"}</span>
+                  <span>{submitting ? t("common.loading") : editingApp ? t("common.save") : t("apps.createSubmit")}</span>
                 </button>
               </div>
             </form>
@@ -887,7 +887,7 @@ export default function Apps() {
                   <h3 className="text-base font-bold text-slate-900 dark:text-white">
                     Webhook Deploy Token
                   </h3>
-                  <StatusBadge status="warning" label="Chỉ hiển thị 1 lần duy nhất" />
+                  <StatusBadge status="warning" label={lang === "vi" ? "Chỉ hiển thị 1 lần duy nhất" : "Shown only once"} />
                 </div>
               </div>
               <button
@@ -914,7 +914,7 @@ export default function Apps() {
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                   <Code2 className="h-4 w-4 text-indigo-500" />
-                  Mẫu lệnh cURL kích hoạt từ GitHub Actions / GitLab CI:
+                  {lang === "vi" ? "Mẫu lệnh cURL kích hoạt từ GitHub Actions / GitLab CI:" : "cURL trigger example for GitHub Actions / GitLab CI:"}
                 </span>
                 <button
                   type="button"
@@ -922,7 +922,7 @@ export default function Apps() {
                   className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 cursor-pointer"
                 >
                   {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
-                  <span>{copied ? "Đã copy!" : "Copy cURL"}</span>
+                  <span>{copied ? t("common.copied") : "Copy cURL"}</span>
                 </button>
               </div>
 
@@ -939,7 +939,7 @@ export default function Apps() {
               onClick={() => setTokenModalApp(null)}
               className="w-full rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 py-2.5 text-xs font-semibold hover:bg-slate-800 dark:hover:bg-slate-100 transition-colors cursor-pointer"
             >
-              Tôi đã lưu Token an toàn, đóng hộp thoại
+              {lang === "vi" ? "Tôi đã lưu Token an toàn, đóng hộp thoại" : "I have saved the token securely, close"}
             </button>
           </div>
         </div>
@@ -956,10 +956,10 @@ export default function Apps() {
                 </div>
                 <div>
                   <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                    Kích Hoạt Deploy Thủ Công
+                    {lang === "vi" ? "Kích Hoạt Deploy Thủ Công" : "Trigger Manual Deploy"}
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Ứng dụng: {deployModalApp.name}
+                    {deployModalApp.name}
                   </p>
                 </div>
               </div>
@@ -987,18 +987,22 @@ export default function Apps() {
 
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">
-                  Phiên Bản Tag Cần Triển Khai
+                  {lang === "vi" ? "Phiên Bản Tag Cần Triển Khai" : "Version Tag to Deploy"}
                 </label>
                 <input
                   type="text"
                   value={deployTag}
                   onChange={(e) => setDeployTag(e.target.value)}
-                  placeholder="v1.0.0 hoặc latest"
+                  placeholder="v1.0.0 or latest"
                   required
                   className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 px-3.5 py-2 text-sm font-mono text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20"
                 />
                 <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
-                  Hệ thống sẽ kéo image <code className="font-mono text-indigo-600 dark:text-indigo-400">{deployModalApp.imageRepo}:{deployTag || "latest"}</code> và kiểm tra ổn định 15 giây.
+                  {lang === "vi" ? (
+                    <>Hệ thống sẽ kéo image <code className="font-mono text-indigo-600 dark:text-indigo-400">{deployModalApp.imageRepo}:{deployTag || "latest"}</code> và kiểm tra ổn định 15 giây.</>
+                  ) : (
+                    <>Pulls <code className="font-mono text-indigo-600 dark:text-indigo-400">{deployModalApp.imageRepo}:{deployTag || "latest"}</code> and runs a 15-second stability healthcheck gate.</>
+                  )}
                 </p>
               </div>
 
@@ -1009,7 +1013,7 @@ export default function Apps() {
                   disabled={deploying}
                   className="rounded-xl px-4 py-2.5 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                 >
-                  Hủy Bỏ
+                  {t("common.cancel")}
                 </button>
                 <button
                   type="submit"
@@ -1017,7 +1021,7 @@ export default function Apps() {
                   className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 px-4 py-2.5 text-xs font-semibold text-white shadow-xs shadow-indigo-600/30 transition-all disabled:opacity-60 cursor-pointer"
                 >
                   {deploying && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                  <span>{deploying ? "Đang gửi lệnh..." : "Kích Hoạt Safe Release"}</span>
+                  <span>{deploying ? t("common.loading") : (lang === "vi" ? "Kích Hoạt Safe Release" : "Start Safe Release")}</span>
                 </button>
               </div>
             </form>
@@ -1086,7 +1090,7 @@ export default function Apps() {
                     {t("apps.cicdModalTitle")}
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Ứng dụng: <span className="font-semibold text-slate-800 dark:text-slate-200">{cicdModalApp.name}</span> ({cicdModalApp.slug})
+                    App: <span className="font-semibold text-slate-800 dark:text-slate-200">{cicdModalApp.name}</span> ({cicdModalApp.slug})
                   </p>
                 </div>
               </div>
@@ -1179,7 +1183,11 @@ build_and_deploy:
                   </div>
                   <div className="mt-4 flex items-center justify-between">
                     <span className="text-[11px] text-slate-500">
-                      * Nhớ thêm secret <code className="font-mono text-indigo-500">OPSCONTROL_TOKEN</code> vào Repository Settings.
+                      {lang === "vi" ? (
+                        <>* Nhớ thêm secret <code className="font-mono text-indigo-500">OPSCONTROL_TOKEN</code> vào Repository Settings.</>
+                      ) : (
+                        <>* Remember to add secret <code className="font-mono text-indigo-500">OPSCONTROL_TOKEN</code> in Repository Settings.</>
+                      )}
                     </span>
                     <button
                       type="button"

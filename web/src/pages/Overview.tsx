@@ -97,7 +97,7 @@ export default function Overview() {
           setError(
             sysRes.reason instanceof Error
               ? sysRes.reason.message
-              : "Không thể kết nối đến hệ thống"
+              : "Unable to connect to system API"
           );
         } else {
           setError("");

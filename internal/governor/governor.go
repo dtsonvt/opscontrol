@@ -74,7 +74,7 @@ func (g *Governor) checkAndPrune(ctx context.Context) {
 
 	if pct >= FastFailThresholdPercent {
 		g.log.Warn("DISK USAGE CRITICAL", "pct", fmt.Sprintf("%.1f%%", pct))
-		g.auth.Audit(ctx, nil, "governor.disk_critical", fmt.Sprintf("Dung lượng ổ đĩa đạt mức báo động: %.1f%%", pct), "127.0.0.1")
+		g.auth.Audit(ctx, nil, "governor.disk_critical", fmt.Sprintf("Disk usage reached critical level: %.1f%%", pct), "127.0.0.1")
 	}
 
 	if pct >= AutoPruneThresholdPercent {
@@ -114,7 +114,7 @@ func (g *Governor) PruneNow(ctx context.Context, source string) (*docker.PruneRe
 	g.lastPruneBytes = res.SpaceReclaimed
 	g.mu.Unlock()
 
-	detail := fmt.Sprintf("Nguồn: %s | Đã xoá %d ảnh rác, %d container dừng | Giải phóng: %s",
+	detail := fmt.Sprintf("Source: %s | Removed %d unused images, %d stopped containers | Reclaimed: %s",
 		source, res.ImagesDeleted, res.ContainersDeleted, FormatBytes(res.SpaceReclaimed))
 
 	g.auth.Audit(ctx, nil, "governor.prune", detail, "system")

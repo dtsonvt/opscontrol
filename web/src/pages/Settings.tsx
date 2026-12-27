@@ -11,8 +11,9 @@ import {
   AlertTriangle,
   History,
   Terminal,
+  ArrowUpCircle,
 } from "lucide-react";
-import { api, type GovernorStatus, type AuditEntry, type SystemSnapshot } from "../api";
+import { api, type GovernorStatus, type AuditEntry, type SystemSnapshot, type UpdateStatus } from "../api";
 import { StatusBadge } from "../components/ui/StatusBadge";
 import { ConfirmModal } from "../components/ui/ConfirmModal";
 import { useToast } from "../toastContext";
@@ -35,21 +36,26 @@ export default function Settings() {
   const [govStatus, setGovStatus] = useState<GovernorStatus | null>(null);
   const [systemInfo, setSystemInfo] = useState<SystemSnapshot | null>(null);
   const [auditLogs, setAuditLogs] = useState<AuditEntry[]>([]);
+  const [updateStatus, setUpdateStatus] = useState<UpdateStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [pruning, setPruning] = useState(false);
   const [isPruneModalOpen, setIsPruneModalOpen] = useState(false);
+  const [updating, setUpdating] = useState(false);
+  const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
 
   const loadData = useCallback(async () => {
     try {
-      const [govData, sysData, auditData] = await Promise.all([
+      const [govData, sysData, auditData, updData] = await Promise.all([
         api.governor.status(),
         api.system(),
         api.audit.list(),
+        api.update.status(),
       ]);
       setGovStatus(govData);
       setSystemInfo(sysData);
       setAuditLogs(auditData);
+      setUpdateStatus(updData);
       setError("");
     } catch (err) {
       setError(err instanceof Error ? err.message : t("common.error"));
@@ -64,12 +70,14 @@ export default function Settings() {
       api.governor.status(),
       api.system(),
       api.audit.list(),
+      api.update.status(),
     ])
-      .then(([gData, sData, aData]) => {
+      .then(([gData, sData, aData, uData]) => {
         if (!isMounted) return;
         setGovStatus(gData);
         setSystemInfo(sData);
         setAuditLogs(aData);
+        setUpdateStatus(uData);
         setLoading(false);
       })
       .catch((err) => {
@@ -95,6 +103,20 @@ export default function Settings() {
       toast.error(err instanceof Error ? err.message : t("common.error"));
     } finally {
       setPruning(false);
+    }
+  };
+
+  const confirmSelfUpdate = async () => {
+    setUpdating(true);
+    try {
+      await api.update.trigger();
+      toast.success(t("settings.updateTriggered"));
+      setIsUpdateModalOpen(false);
+      loadData();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t("common.error"));
+    } finally {
+      setUpdating(false);
     }
   };
 
@@ -218,6 +240,53 @@ export default function Settings() {
             </div>
           </div>
 
+          {/* Section 1b: Self-Update via Watchtower */}
+          <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-800/90 p-5 sm:p-6 shadow-xs">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200/50 dark:border-emerald-800/40 shadow-2xs">
+                  <ArrowUpCircle className="h-6 w-6" />
+                </div>
+                <div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                      {t("settings.updateHeader")}
+                    </h3>
+                    <StatusBadge
+                      status={updateStatus?.enabled ? "healthy" : "neutral"}
+                      label={updateStatus?.enabled ? t("settings.updateEnabled") : t("settings.updateDisabled")}
+                    />
+                  </div>
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                    {t("settings.updateDesc")}
+                  </p>
+                  <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400 font-mono">
+                    {t("settings.updateCurrentVersion")}:{" "}
+                    <span className="font-semibold text-slate-800 dark:text-slate-200">
+                      {updateStatus?.currentVersion || "dev"}
+                    </span>
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setIsUpdateModalOpen(true)}
+                disabled={updating || !updateStatus?.enabled}
+                className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer self-start sm:self-auto shrink-0"
+              >
+                <ArrowUpCircle className={`h-4 w-4 ${updating ? "animate-spin" : ""}`} />
+                <span>{updating ? t("settings.updating") : t("settings.updateBtn")}</span>
+              </button>
+            </div>
+
+            {!updateStatus?.enabled && (
+              <div className="mt-4 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200/60 dark:border-slate-800/60 px-3.5 py-2.5 text-[11px] text-slate-600 dark:text-slate-400">
+                {t("settings.updateDisabledHint")}
+              </div>
+            )}
+          </div>
+
           {/* Section 2: Architecture & Runtime Specs */}
           <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-800/90 p-5 sm:p-6 shadow-xs">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-4 flex items-center gap-2">
@@ -329,6 +398,19 @@ export default function Settings() {
         isLoading={pruning}
         onConfirm={confirmPruneNow}
         onCancel={() => setIsPruneModalOpen(false)}
+      />
+
+      {/* Custom Popup Modal for Self-Update Confirmation */}
+      <ConfirmModal
+        isOpen={isUpdateModalOpen}
+        title={t("settings.updateConfirmTitle")}
+        description={t("settings.updateConfirmDesc")}
+        confirmText={t("settings.updateBtn")}
+        cancelText={t("common.cancel")}
+        variant="warning"
+        isLoading={updating}
+        onConfirm={confirmSelfUpdate}
+        onCancel={() => setIsUpdateModalOpen(false)}
       />
     </div>
   );

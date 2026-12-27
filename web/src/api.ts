@@ -115,6 +115,16 @@ export type PruneResult = {
   spaceReclaimed: number;
 };
 
+export type UpdateStatus = {
+  enabled: boolean;
+  currentVersion: string;
+};
+
+export type TriggerUpdateResult = {
+  status: string;
+  message?: string;
+};
+
 export type AuditEntry = {
   id: number;
   userId?: number;
@@ -160,7 +170,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   } catch (err) {
     clearTimeout(timeoutId);
     if (err instanceof DOMException && err.name === "AbortError") {
-      throw new Error("Yêu cầu quá hạn (Request timeout) - Vui lòng kiểm tra lại dịch vụ", {
+      throw new Error("Request timed out - Please check the service", {
         cause: err,
       });
     }
@@ -214,6 +224,10 @@ export const api = {
   governor: {
     status: () => request<GovernorStatus>("GET", "/api/governor/status"),
     prune: () => request<PruneResult>("POST", "/api/governor/prune"),
+  },
+  update: {
+    status: () => request<UpdateStatus>("GET", "/api/system/update/status"),
+    trigger: () => request<TriggerUpdateResult>("POST", "/api/system/update"),
   },
   audit: {
     list: () => request<AuditEntry[]>("GET", "/api/audit-logs"),

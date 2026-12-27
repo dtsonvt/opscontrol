@@ -10,7 +10,7 @@ import "./styles.css";
 
 const rootElement = document.getElementById("root");
 if (!rootElement) {
-  throw new Error("Không tìm thấy phần tử root");
+  throw new Error("Root element not found");
 }
 
 createRoot(rootElement).render(
