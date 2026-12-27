@@ -21,6 +21,27 @@ export type SystemSnapshot = {
   supported: boolean;
 };
 
+export type MetricRange = "1h" | "6h" | "24h" | "3d";
+
+export type MetricPoint = {
+  ts: number;
+  cpuPercent: number;
+  memPercent: number;
+  diskPercent: number;
+  load1: number;
+  memUsedMb: number;
+  diskUsedMb: number;
+  containersRunning: number;
+};
+
+export type MetricsHistory = {
+  range: MetricRange;
+  bucketSeconds: number;
+  retentionHours: number;
+  sampleIntervalSec: number;
+  points: MetricPoint[];
+};
+
 export type DockerStatus = {
   reachable: boolean;
   error?: string;
@@ -186,6 +207,8 @@ export const api = {
   logout: () => request<void>("POST", "/api/auth/logout"),
   me: () => request<User>("GET", "/api/auth/me"),
   system: () => request<SystemSnapshot>("GET", "/api/system"),
+  systemHistory: (range: MetricRange) =>
+    request<MetricsHistory>("GET", `/api/system/history?range=${encodeURIComponent(range)}`),
   docker: () => request<DockerStatus>("GET", "/api/docker"),
 
   // Registries (Phase 2)

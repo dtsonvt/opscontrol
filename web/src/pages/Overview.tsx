@@ -12,12 +12,14 @@ import {
   Terminal,
   Info,
 } from "lucide-react";
-import { api, type DockerStatus, type SystemSnapshot } from "../api";
+import { api, type DockerStatus, type MetricPoint, type MetricRange, type SystemSnapshot } from "../api";
 import { StatGaugeCard } from "../components/ui/StatGaugeCard";
 import { StatusBadge } from "../components/ui/StatusBadge";
+import { ResourceTrendChart } from "../components/ui/ResourceTrendChart";
 import { useLanguage } from "../languageContext";
 
 const POLL_INTERVAL_MS = 5000;
+const HISTORY_POLL_INTERVAL_MS = 60000;
 
 function formatBytes(bytesCount: number): string {
   if (!bytesCount || bytesCount <= 0) return "0 B";
@@ -45,6 +47,10 @@ export default function Overview() {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string>("");
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [historyRange, setHistoryRange] = useState<MetricRange>("1h");
+  const [historyPoints, setHistoryPoints] = useState<MetricPoint[]>([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyError, setHistoryError] = useState("");
 
   const fetchData = useCallback(async () => {
     try {
@@ -126,9 +132,54 @@ export default function Overview() {
     };
   }, [fetchData]);
 
+  const fetchHistory = useCallback(async (range: MetricRange) => {
+    setHistoryLoading(true);
+    try {
+      const data = await api.systemHistory(range);
+      setHistoryPoints(data.points ?? []);
+      setHistoryError("");
+    } catch (err) {
+      setHistoryError(err instanceof Error ? err.message : t("overview.historyError"));
+    } finally {
+      setHistoryLoading(false);
+    }
+  }, [t]);
+
+  useEffect(() => {
+    let isMounted = true;
+    api
+      .systemHistory(historyRange)
+      .then((data) => {
+        if (!isMounted) return;
+        setHistoryPoints(data.points ?? []);
+        setHistoryError("");
+        setHistoryLoading(false);
+      })
+      .catch((err) => {
+        if (!isMounted) return;
+        setHistoryError(err instanceof Error ? err.message : t("overview.historyError"));
+        setHistoryLoading(false);
+      });
+
+    const historyTimer = setInterval(() => {
+      fetchHistory(historyRange);
+    }, HISTORY_POLL_INTERVAL_MS);
+
+    return () => {
+      isMounted = false;
+      clearInterval(historyTimer);
+    };
+  }, [historyRange, fetchHistory, t]);
+
+  const handleRangeChange = (next: MetricRange) => {
+    setHistoryLoading(true);
+    setHistoryRange(next);
+  };
+
   const handleManualRefresh = () => {
     setIsRefreshing(true);
     fetchData();
+    fetchHistory(historyRange);
   };
 
   // Skeleton UI for initial loading state
@@ -329,6 +380,7 @@ export default function Overview() {
             displayValue={`${runningContainers} / ${totalContainers}`}
             icon={<Box className="h-5 w-5" />}
             detail={`${dock?.info?.ContainersStopped ?? 0} ${t("overview.stoppedStatus")}`}
+            inverseThresholds={totalContainers > 0}
             badge={
               <StatusBadge
                 status={dock?.reachable ? "healthy" : "critical"}
@@ -338,6 +390,15 @@ export default function Overview() {
           />
         </div>
       </div>
+
+      {/* 3-Day Resource Trend Chart */}
+      <ResourceTrendChart
+        points={historyPoints}
+        range={historyRange}
+        onRangeChange={handleRangeChange}
+        loading={historyLoading}
+        error={historyError}
+      />
 
       {/* Docker Engine Info & Sub-metrics */}
       {dock && (

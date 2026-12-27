@@ -20,6 +20,7 @@ import (
 	"opscontrol/internal/deploy"
 	"opscontrol/internal/docker"
 	"opscontrol/internal/governor"
+	"opscontrol/internal/metrics"
 	"opscontrol/internal/server"
 	"opscontrol/internal/system"
 	"opscontrol/web"
@@ -61,6 +62,8 @@ func run(log *slog.Logger) error {
 	authStore := auth.NewStore(conn, cfg.SessionTTL)
 	sampler := system.NewSampler(cfg.DiskPath, 5*time.Second)
 	go sampler.Run(ctx)
+	metricsStore := metrics.NewStore(conn, sampler, dc, log)
+	go metricsStore.Run(ctx)
 	go purgeSessions(ctx, authStore, log)
 
 	deployEngine := deploy.NewEngine(dc, appStore, sampler, log)
@@ -81,7 +84,7 @@ func run(log *slog.Logger) error {
 	}
 
 	srv := server.New(server.Deps{
-		Config: cfg, DB: conn, Auth: authStore, Apps: appStore, Deploy: deployEngine, Governor: gov, Sampler: sampler, Docker: dc,
+		Config: cfg, DB: conn, Auth: authStore, Apps: appStore, Deploy: deployEngine, Governor: gov, Sampler: sampler, Metrics: metricsStore, Docker: dc,
 		UI: web.Dist(), Log: log, Version: version, SetupToken: setupToken,
 	})
 

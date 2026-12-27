@@ -14,6 +14,7 @@ import (
 	"opscontrol/internal/deploy"
 	"opscontrol/internal/docker"
 	"opscontrol/internal/governor"
+	"opscontrol/internal/metrics"
 	"opscontrol/internal/system"
 )
 
@@ -25,6 +26,7 @@ type Server struct {
 	deploy         *deploy.Engine
 	governor       *governor.Governor
 	sampler        *system.Sampler
+	metrics        *metrics.Store
 	docker         *docker.Client
 	ui             fs.FS
 	log            *slog.Logger
@@ -43,6 +45,7 @@ type Deps struct {
 	Deploy   *deploy.Engine
 	Governor *governor.Governor
 	Sampler  *system.Sampler
+	Metrics  *metrics.Store
 	Docker   *docker.Client
 	UI       fs.FS
 	Log      *slog.Logger
@@ -55,7 +58,7 @@ type Deps struct {
 func New(d Deps) *Server {
 	return &Server{
 		cfg: d.Config, db: d.DB, auth: d.Auth, apps: d.Apps, deploy: d.Deploy,
-		governor: d.Governor, sampler: d.Sampler, docker: d.Docker,
+		governor: d.Governor, sampler: d.Sampler, metrics: d.Metrics, docker: d.Docker,
 		ui: d.UI, log: d.Log, version: d.Version, setupToken: d.SetupToken,
 		limiter:        newLoginLimiter(5, time.Minute),
 		webhookLimiter: newLoginLimiter(10, time.Minute),
@@ -79,6 +82,7 @@ func (s *Server) Handler() http.Handler {
 	// Authenticated endpoints
 	mux.Handle("GET /api/auth/me", s.requireUser(http.HandlerFunc(s.handleMe)))
 	mux.Handle("GET /api/system", s.requireUser(http.HandlerFunc(s.handleSystem)))
+	mux.Handle("GET /api/system/history", s.requireUser(http.HandlerFunc(s.handleSystemHistory)))
 	mux.Handle("GET /api/docker", s.requireUser(http.HandlerFunc(s.handleDocker)))
 
 	// Registries Management (Phase 2)
