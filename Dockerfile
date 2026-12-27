@@ -9,7 +9,7 @@ COPY web/ ./
 RUN npm run build
 
 # ---- 2. Build the Go binary (CGO for SQLite) ----
-FROM golang:1.24-alpine AS build
+FROM golang:1.27-alpine AS build
 RUN apk add --no-cache gcc musl-dev
 WORKDIR /src
 COPY go.mod go.sum ./
