@@ -18,10 +18,10 @@ NC='\033[0m' # No Color
 INSTALL_DIR="/opt/opscontrol"
 COMPOSE_FILE="${INSTALL_DIR}/docker-compose.yml"
 
-log()   { printf "${BLUE}[INFO]${NC} %s\n" "$*"; }
-ok()    { printf "${GREEN}[OK]${NC} %s\n" "$*"; }
-warn()  { printf "${YELLOW}[WARN]${NC} %s\n" "$*"; }
-err()   { printf "${RED}[ERR]${NC} %s\n" "$*" >&2; exit 1; }
+log()   { printf "${BLUE}[INFO]${NC} %b\n" "$*"; }
+ok()    { printf "${GREEN}[OK]${NC} %b\n" "$*"; }
+warn()  { printf "${YELLOW}[WARN]${NC} %b\n" "$*"; }
+err()   { printf "${RED}[ERR]${NC} %b\n" "$*" >&2; exit 1; }
 
 echo -e "${CYAN}${BOLD}"
 cat << 'EOF'
@@ -45,14 +45,22 @@ log "Detecting VPS public IP address..."
 SERVER_IP=$(curl -4 -fsSL --connect-timeout 5 https://api.ipify.org 2>/dev/null || ip -4 route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="src"){print $(i+1); exit}}' || echo "127.0.0.1")
 ok "VPS IP address: ${BOLD}${SERVER_IP}${NC}"
 
-# 3. Select host port (default 8080; auto-fallback if occupied)
+# 3. Select host port (reuse existing OpsControl port on upgrades; auto-fallback if occupied by another app)
 HOST_PORT="${OC_HOST_PORT:-8080}"
+EXISTING_OC_PORT=""
+if command -v docker >/dev/null 2>&1 && docker inspect opscontrol >/dev/null 2>&1; then
+    EXISTING_OC_PORT="$(docker port opscontrol 8080/tcp 2>/dev/null | head -n1 | awk -F: '{print $NF}' || true)"
+    if [[ -z "${OC_HOST_PORT:-}" && -n "${EXISTING_OC_PORT}" ]]; then
+        HOST_PORT="${EXISTING_OC_PORT}"
+    fi
+fi
+
 check_port() {
     local port=$1
     if command -v ss >/dev/null 2>&1; then
-        ss -tuln | grep -q ":${port} "
+        ss -tuln | grep -qE "[:.]${port}[[:space:]]"
     elif command -v netstat >/dev/null 2>&1; then
-        netstat -tuln | grep -q ":${port} "
+        netstat -tuln | grep -qE "[:.]${port}[[:space:]]"
     elif command -v lsof >/dev/null 2>&1; then
         lsof -i ":${port}" >/dev/null 2>&1
     else
@@ -61,15 +69,19 @@ check_port() {
 }
 
 if check_port "${HOST_PORT}"; then
-    warn "Host port ${HOST_PORT} is already in use by another process!"
-    if [[ -z "${OC_HOST_PORT:-}" ]]; then
-        for alt_port in 8088 9090 8090 8888; do
-            if ! check_port "${alt_port}"; then
-                HOST_PORT="${alt_port}"
-                break
-            fi
-        done
-        warn "Automatically switched host port to: ${BOLD}${HOST_PORT}${NC}"
+    if [[ -n "${EXISTING_OC_PORT}" && "${HOST_PORT}" == "${EXISTING_OC_PORT}" ]]; then
+        ok "Reusing existing OpsControl host port: ${BOLD}${HOST_PORT}${NC}"
+    else
+        warn "Host port ${HOST_PORT} is already in use by another process!"
+        if [[ -z "${OC_HOST_PORT:-}" ]]; then
+            for alt_port in 8088 9090 8090 8888; do
+                if ! check_port "${alt_port}"; then
+                    HOST_PORT="${alt_port}"
+                    break
+                fi
+            done
+            warn "Automatically switched host port to: ${BOLD}${HOST_PORT}${NC}"
+        fi
     fi
 fi
 ok "Host port selected for OpsControl: ${BOLD}${HOST_PORT}${NC}"

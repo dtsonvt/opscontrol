@@ -67,18 +67,18 @@ export function StatGaugeCard({
 
   return (
     <div className="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs transition-all duration-200 hover:shadow-md hover:border-slate-300 dark:border-slate-800/80 dark:bg-slate-900/90 dark:hover:border-slate-700">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex items-center gap-2.5 min-w-0">
           {icon && (
             <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${colorTheme.bgSubtle} ${colorTheme.text} transition-colors`}>
               {icon}
             </div>
           )}
-          <span className="text-sm font-medium text-slate-600 dark:text-slate-400">
+          <span className="text-sm font-medium leading-tight text-slate-600 dark:text-slate-400 truncate">
             {title}
           </span>
         </div>
-        {badge}
+        <div className="shrink-0">{badge}</div>
       </div>
 
       <div className="mt-4 flex items-baseline justify-between">

@@ -384,7 +384,7 @@ export default function Overview() {
             badge={
               <StatusBadge
                 status={dock?.reachable ? "healthy" : "critical"}
-                label={dock?.reachable ? (lang === "vi" ? "Docker Kết Nối" : "Connected") : "Offline"}
+                label={dock?.reachable ? (lang === "vi" ? "Kết nối" : "Connected") : "Offline"}
               />
             }
           />
